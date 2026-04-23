@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: transport_app
+    ports:
+      - "8888:8888"
+    environment:
+      PORT: "9000"
+      JWT_ACCESS_SECRET: "replace_with_a_strong_random_secret"
+      JWT_REFRESH_SECRET: "replace_with_a_different_strong_secret"
+      JWT_ACCESS_EXPIRATION: "15m"
+      JWT_REFRESH_EXPIRATION: "7d"
+    volumes:
+      - app_db:/app
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "--no-check-certificate", "https://localhost:8888/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  app_db:
